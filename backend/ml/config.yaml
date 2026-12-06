@@ -1,0 +1,27 @@
+# Training / evaluation configuration (read by ml/train.py and ml/compare_models.py)
+seed: 42
+test_size: 0.2
+
+cv:
+  folds: 5
+  repeats: 3
+
+# Random Forest. Hyper-parameters are searched with Optuna on the TRAINING split only (python -m ml.tune).
+rf:
+  n_estimators: 300            # final model
+tuning:
+  n_trials: 40                 # total trials in the (resumable) study
+  tune_estimators: 100         # smaller forests while searching, for speed; final model uses rf.n_estimators
+  study_name: rf_pr_auc
+
+# ILLUSTRATIVE cost assumptions (currency units per event). Replace with your plant's numbers:
+# the alert threshold is chosen to minimise expected cost under these values.
+costs:
+  missed_failure: 10000     # unplanned downtime + repair when a failure is not caught
+  false_alarm: 500          # unnecessary inspection / stoppage
+  tool_replacement: 500     # replacing a tool early (used for the tool-wear advisory)
+
+# Calibration is adopted only if it beats the raw probabilities by this relative Brier margin
+# AND lowers expected calibration error (ECE).
+calibration:
+  min_relative_brier_gain: 0.05

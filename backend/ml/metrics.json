@@ -1,0 +1,235 @@
+{
+  "tuning": {
+    "params": {
+      "min_samples_leaf": 3,
+      "max_features": 0.566987,
+      "max_depth": null,
+      "class_weight": "balanced",
+      "criterion": "gini"
+    },
+    "n_trials_complete": 15,
+    "n_trials_pruned": 25,
+    "best_cv_pr_auc": 0.929432,
+    "baseline_cv_pr_auc": 0.926697,
+    "final_forest_cv_pr_auc": {
+      "tuned": 0.930916,
+      "baseline": 0.930353
+    }
+  },
+  "held_out_test": {
+    "threshold": 0.08,
+    "n_test": 1995,
+    "n_test_failures": 66,
+    "model_alert_only": {
+      "recall": 0.893939,
+      "precision": 0.880597,
+      "alerts_per_1000": 33.58396
+    },
+    "model_alert_non_tool_wear_recall": 1.0,
+    "with_advisory": {
+      "recall": 1.0,
+      "precision": 0.305556,
+      "alerts_per_1000": 108.270677,
+      "tool_wear_failures_caught": "9/9"
+    },
+    "failure_f1_macro": 0.688973,
+    "pr_auc": 0.909318,
+    "brier_raw": 0.006665,
+    "brier_final": 0.005414,
+    "cost_per_1000": {
+      "model_alert_plus_advisory": 37593.984962,
+      "model_alert_only": 37092.73183,
+      "never_alert": 330827.067669,
+      "always_alert": 483458.646617
+    }
+  },
+  "calibration": {
+    "adopt_isotonic": true,
+    "rule": "adopt isotonic if mean relative Brier gain >= 5% and ECE decreases",
+    "n_estimates": 6,
+    "raw": {
+      "brier": 0.0069875067980612405,
+      "log_loss": 0.02805022279634918,
+      "ece": 0.006641036507255438
+    },
+    "isotonic": {
+      "brier": 0.005951040920283618,
+      "log_loss": 0.026754199688103258,
+      "ece": 0.001336996751007108,
+      "rel_brier_gain_mean": 0.14818315390642686,
+      "rel_brier_gain_std": 0.009636139119793836,
+      "runs_passing_rule": 6
+    },
+    "platt": {
+      "brier": 0.0061704825070339015,
+      "log_loss": 0.026372206703678264,
+      "ece": 0.004073362939472,
+      "rel_brier_gain_mean": 0.11694002892059158,
+      "rel_brier_gain_std": 0.0017128715912237507
+    }
+  },
+  "cost_analysis": {
+    "costs": {
+      "missed_failure": 10000,
+      "false_alarm": 500,
+      "tool_replacement": 500
+    },
+    "advisory": {
+      "rows_wear_ge_200": 799,
+      "tool_wear_failure_rate": 0.055069,
+      "expected_failure_cost_if_ignored": 550.68836,
+      "replacement_cost": 500,
+      "enabled": true
+    },
+    "optimal_threshold": 0.09,
+    "near_optimal_range_within_5pct": [
+      0.06,
+      0.15
+    ],
+    "theoretical_threshold_if_calibrated": 0.047619,
+    "cost_per_1000": {
+      "never_alert": 330893.412213,
+      "always_alert": 483455.329389,
+      "threshold_0.50": 37818.777366,
+      "threshold_0.30": 37835.489154,
+      "optimal": 35863.498112,
+      "optimal_without_advisory": 37183.729403,
+      "optimal_threshold_without_advisory": 0.03
+    },
+    "at_optimal": {
+      "recall": 0.99697,
+      "precision": 0.321185,
+      "alerts_per_1000": 102.710652
+    },
+    "at_0.30": {
+      "recall": 0.989899,
+      "precision": 0.321945,
+      "alerts_per_1000": 101.741368
+    },
+    "at_0.50": {
+      "recall": 0.989899,
+      "precision": 0.322051,
+      "alerts_per_1000": 101.707945
+    },
+    "sensitivity_to_cost_ratio": [
+      {
+        "miss_to_false_alarm_ratio": 2,
+        "advisory_enabled": false,
+        "model_threshold": 0.34,
+        "cost_per_1000": 5748.855242488051,
+        "recall": 0.8515151515151516,
+        "precision": 0.9440089585666294,
+        "alerts_per_1000": 29.847254253150172
+      },
+      {
+        "miss_to_false_alarm_ratio": 5,
+        "advisory_enabled": false,
+        "model_threshold": 0.29,
+        "cost_per_1000": 13085.330392058559,
+        "recall": 0.8525252525252526,
+        "precision": 0.9409141583054627,
+        "alerts_per_1000": 29.98094856111501
+      },
+      {
+        "miss_to_false_alarm_ratio": 10,
+        "advisory_enabled": false,
+        "model_threshold": 0.1,
+        "cost_per_1000": 24917.276646946757,
+        "recall": 0.8676767676767677,
+        "precision": 0.8259615384615384,
+        "alerts_per_1000": 34.760520070857986
+      },
+      {
+        "miss_to_false_alarm_ratio": 20,
+        "advisory_enabled": true,
+        "model_threshold": 0.09,
+        "cost_per_1000": 35863.4981115679,
+        "recall": 0.996969696969697,
+        "precision": 0.3211845102505695,
+        "alerts_per_1000": 102.7106520939871
+      },
+      {
+        "miss_to_false_alarm_ratio": 50,
+        "advisory_enabled": true,
+        "model_threshold": 0.09,
+        "cost_per_1000": 37367.559076172336,
+        "recall": 0.996969696969697,
+        "precision": 0.3211845102505695,
+        "alerts_per_1000": 102.7106520939871
+      },
+      {
+        "miss_to_false_alarm_ratio": 100,
+        "advisory_enabled": true,
+        "model_threshold": 0.09,
+        "cost_per_1000": 39874.32735051305,
+        "recall": 0.996969696969697,
+        "precision": 0.3211845102505695,
+        "alerts_per_1000": 102.7106520939871
+      }
+    ]
+  },
+  "permutation_importance": {
+    "Type": {
+      "mean": 0.036766,
+      "std": 0.005161
+    },
+    "Air temperature [K]": {
+      "mean": 0.542025,
+      "std": 0.030644
+    },
+    "Process temperature [K]": {
+      "mean": 0.363082,
+      "std": 0.054348
+    },
+    "Rotational speed [rpm]": {
+      "mean": 0.555844,
+      "std": 0.016221
+    },
+    "Torque [Nm]": {
+      "mean": 0.762124,
+      "std": 0.009546
+    },
+    "Tool wear [min]": {
+      "mean": 0.357459,
+      "std": 0.022113
+    }
+  },
+  "impurity_importance_engineered": {
+    "power_w": 0.2217,
+    "Tool wear [min]": 0.2014,
+    "temp_diff": 0.1716,
+    "strain": 0.1676,
+    "Torque [Nm]": 0.1158,
+    "Rotational speed [rpm]": 0.0913,
+    "Air temperature [K]": 0.0146,
+    "Type": 0.0096,
+    "Process temperature [K]": 0.0064
+  },
+  "shipped_model": {
+    "sklearn": "1.4.2",
+    "seed": 42,
+    "rf_params": {
+      "min_samples_leaf": 3,
+      "max_features": 0.566987,
+      "max_depth": null,
+      "class_weight": "balanced",
+      "criterion": "gini"
+    },
+    "calibrated": true,
+    "costs": {
+      "missed_failure": 10000,
+      "false_alarm": 500,
+      "tool_replacement": 500
+    },
+    "n_train": 9973,
+    "advisory": {
+      "rows_wear_ge_200": 799,
+      "tool_wear_failure_rate": 0.055069,
+      "expected_failure_cost_if_ignored": 550.68836,
+      "replacement_cost": 500,
+      "enabled": true
+    },
+    "threshold": 0.09,
+    "advisory_enabled": true
+  }
+}

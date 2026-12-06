@@ -1,0 +1,17 @@
+# Never bake secrets, local databases, caches or training artefacts into the image
+.env
+.env.*
+*.db
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+venv/
+.venv/
+test/
+pytest.ini
+requirements-dev.txt
+ml/data/
+ml/figures/
+ml/mlartifacts/
+ml/mlruns/

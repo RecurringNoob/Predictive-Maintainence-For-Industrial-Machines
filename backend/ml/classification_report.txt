@@ -1,0 +1,22 @@
+Held-out test set (n=1995, 66 failures); learned-alert threshold 0.08
+Labels below come from the learned alert ONLY. The separate tool-wear advisory (wear >= 200 min) is evaluated in metrics.json: it catches 9/9 tool-wear failures at 108 alerts per 1,000 readings.
+
+                          precision    recall  f1-score   support
+
+Heat Dissipation Failure       0.85      1.00      0.92        22
+              No Failure       1.00      1.00      1.00      1929
+      Overstrain Failure       0.76      1.00      0.86        16
+           Power Failure       0.95      1.00      0.97        19
+       Tool Wear Failure       0.00      0.00      0.00         9
+
+                accuracy                           0.99      1995
+               macro avg       0.71      0.80      0.75      1995
+            weighted avg       0.99      0.99      0.99      1995
+
+Confusion matrix (rows = true, columns = predicted)
+                          Heat Dissipation Failure  No Failure  Overstrain Failure  Power Failure  Tool Wear Failure
+Heat Dissipation Failure                        22           0                   0              0                  0
+No Failure                                       4        1921                   3              1                  0
+Overstrain Failure                               0           0                  16              0                  0
+Power Failure                                    0           0                   0             19                  0
+Tool Wear Failure                                0           7                   2              0                  0

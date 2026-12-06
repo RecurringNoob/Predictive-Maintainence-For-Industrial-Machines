@@ -1,59 +1,49 @@
 """
 Shared pytest fixtures.
 
-Uses an in-memory SQLite database (via aiosqlite) so tests run without
-a real PostgreSQL instance. TimescaleDB-specific DDL (create_hypertable)
-is skipped automatically because SQLite doesn't support it.
+* A real (but tiny) FailureRiskModel is trained once per session on the committed AI4I data, so
+  the tests exercise the same code path as production instead of pickled MagicMocks.
+* The API tests use an in-memory SQLite database (aiosqlite); TimescaleDB-specific DDL is skipped.
 """
-
-import pickle
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import numpy as np
+import joblib
 import pytest
 import pytest_asyncio
-from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
+from sklearn.ensemble import RandomForestClassifier
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from database import Base, get_db
+from ml.data import load_clean
+from ml.model import FailureRiskModel
+from ml.pipeline import build_pipeline
 
-# ── Patch settings before importing the app ───────────────────────────────────
 TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
+THRESHOLD = 0.12
+
+
+def tiny_forest(seed: int = 0) -> RandomForestClassifier:
+    return RandomForestClassifier(n_estimators=60, class_weight="balanced", min_samples_leaf=2,
+                                  max_features=0.5, random_state=seed, n_jobs=-1)
 
 
 @pytest.fixture(scope="session")
-def mock_settings(tmp_path_factory):
-    """Return a Settings-like object pointing at test model stubs."""
-    tmp = tmp_path_factory.mktemp("ml")
+def dataset():
+    return load_clean(verbose=False)
 
-    # Minimal stub model that always predicts "No Failure"
-    stub_model = MagicMock()
-    stub_model.predict.return_value = np.array(["No Failure"])
-    stub_model.predict_proba.return_value = np.array([[0.95, 0.01, 0.01, 0.01, 0.01, 0.01]])
 
-    model_path = tmp / "predictive_maintenance.pkl"
-    scaler_path = tmp / "scaler.pkl"
+@pytest.fixture(scope="session")
+def risk_model(dataset) -> FailureRiskModel:
+    X, y = dataset
+    return FailureRiskModel.fit(build_pipeline(tiny_forest()), X, y, threshold=THRESHOLD, calibrate=True, folds=3)
 
-    stub_scaler = MagicMock()
-    stub_scaler.transform.return_value = np.zeros((1, 5))
 
-    with open(model_path, "wb") as f:
-        pickle.dump(stub_model, f)
-    with open(scaler_path, "wb") as f:
-        pickle.dump(stub_scaler, f)
-
-    return {
-        "model_path": str(model_path),
-        "scaler_path": str(scaler_path),
-        "model_version": "test-v1",
-        "database_url": TEST_DB_URL,
-        "thingspeak_channel_id": "TEST",
-        "thingspeak_read_api_key": "TEST",
-        "poll_interval_seconds": 999,
-        "cors_origins": ["http://localhost:5173"],
-    }
+@pytest.fixture(scope="session")
+def model_path(risk_model, tmp_path_factory) -> str:
+    path = tmp_path_factory.mktemp("ml") / "predictive_maintenance.pkl"
+    joblib.dump(risk_model, path)
+    return str(path)
 
 
 @pytest_asyncio.fixture
@@ -72,22 +62,16 @@ async def db_session():
 
 
 @pytest_asyncio.fixture
-async def async_client(db_session, mock_settings):
-    """
-    Async HTTP client wired up to the FastAPI app with DB and settings overridden.
-    The IoT scheduler is not started.
-    """
-    with (
-        patch("config.get_settings", return_value=MagicMock(**mock_settings)),
-        patch("services.iot_poller.create_scheduler", return_value=MagicMock()),
-    ):
+async def async_client(db_session, model_path):
+    """HTTP client wired to the real FastAPI app with the DB overridden and a real tiny model loaded.
+    The lifespan (and therefore the IoT scheduler) is not run, so the ML service is initialised here."""
+    from services.ml_service import init_ml_service
+
+    init_ml_service(model_path)
+    with patch("services.iot_poller.create_scheduler", return_value=MagicMock()):
         from main import app
 
         app.dependency_overrides[get_db] = lambda: db_session
-
-        async with AsyncClient(
-            transport=ASGITransport(app=app), base_url="http://test"
-        ) as client:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             yield client
-
         app.dependency_overrides.clear()

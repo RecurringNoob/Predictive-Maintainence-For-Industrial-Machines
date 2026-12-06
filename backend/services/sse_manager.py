@@ -77,6 +77,9 @@ class SSEManager:
             "failure_type": prediction.failure_type,
             "confidence": prediction.confidence,
             "model_version": prediction.model_version,
+            "failure_probability": prediction.failure_probability,
+            "alert": prediction.alert,
+            "tool_wear_advisory": prediction.tool_wear_advisory,
         }
         await self._broadcast("prediction", data)
 

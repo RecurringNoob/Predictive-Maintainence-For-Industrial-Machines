@@ -30,5 +30,7 @@ USER appuser
 
 EXPOSE 8000
 
-# Uvicorn with 2 workers; increase for higher traffic
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+# ONE worker on purpose: every uvicorn worker runs the app lifespan and would start its own ThingSpeak
+# poller, so readings would be ingested (and predicted) once per worker. Scale the API behind a proxy only
+# after moving the poller into its own process.
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

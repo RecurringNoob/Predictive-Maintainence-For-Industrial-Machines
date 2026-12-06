@@ -18,17 +18,7 @@ httpx==0.27.2
 apscheduler==3.10.4
 
 # ── ML ────────────────────────────────────────────────────────────────────────
-scikit-learn==1.4.2
+scikit-learn==1.4.2        # MUST match the version that trained ml/predictive_maintenance.pkl
 numpy==1.26.4
 pandas==2.2.2
 joblib==1.4.2
-
-# ── Testing ───────────────────────────────────────────────────────────────────
-pytest==8.3.3
-pytest-asyncio==0.24.0
-anyio==4.6.2
-aiosqlite==0.20.0            # SQLite async driver for test DB
-
-# ── Linting / type-checking (dev only) ───────────────────────────────────────
-ruff==0.6.9
-mypy==1.11.2

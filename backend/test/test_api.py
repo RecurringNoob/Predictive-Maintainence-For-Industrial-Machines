@@ -158,3 +158,92 @@ class TestPredictionsEndpoints:
     async def test_latest_prediction_404_when_empty(self, async_client):
         resp = await async_client.get("/v1/predictions/latest")
         assert resp.status_code == 404
+
+class TestPredictRiskFields:
+    """/v1/predict regression tests: it used to crash (wrong ml.predict call and dict-vs-attribute access)."""
+
+    HEALTHY = {"machine_type": "M", "air_temp_k": 300.0, "process_temp_k": 310.5, "rpm": 1540.0,
+               "torque_nm": 40.0, "tool_wear_min": 100.0, "source": "manual"}
+    POWER = {"machine_type": "M", "air_temp_k": 300.0, "process_temp_k": 310.0, "rpm": 2800.0,
+             "torque_nm": 60.0, "tool_wear_min": 50.0, "source": "manual"}
+
+    async def test_healthy_response_has_risk_fields(self, async_client):
+        body = (await async_client.post("/v1/predict", json=self.HEALTHY)).json()
+        assert body["alert"] is False
+        assert 0.0 <= body["failure_probability"] <= 1.0
+        assert body["tool_wear_advisory"] is False
+
+    async def test_failure_is_flagged_and_persisted(self, async_client):
+        resp = await async_client.post("/v1/predict", json=self.POWER)
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["alert"] is True
+        assert body["prediction"]["failure_type"] == "Power Failure"
+        assert body["prediction"]["model_version"]
+        latest = (await async_client.get("/v1/predictions/latest")).json()
+        assert latest["failure_type"] == "Power Failure"
+
+    async def test_worn_tool_sets_advisory(self, async_client):
+        body = (await async_client.post("/v1/predict", json={**self.HEALTHY, "tool_wear_min": 230.0})).json()
+        assert body["tool_wear_advisory"] is True
+
+    async def test_reading_and_prediction_are_linked(self, async_client):
+        body = (await async_client.post("/v1/predict", json=self.HEALTHY)).json()
+        assert body["reading"]["id"] == body["prediction"]["reading_id"]
+
+
+class TestRiskFieldsPersisted:
+    """The dashboard reads alert / failure_probability / tool_wear_advisory from the stored prediction."""
+
+    POWER = TestPredictRiskFields.POWER
+    HEALTHY = TestPredictRiskFields.HEALTHY
+
+    async def test_latest_prediction_carries_risk_fields(self, async_client):
+        await async_client.post("/v1/predict", json=self.POWER)
+        latest = (await async_client.get("/v1/predictions/latest")).json()
+        assert latest["alert"] is True
+        assert 0.0 <= latest["failure_probability"] <= 1.0
+        assert latest["tool_wear_advisory"] is False
+
+    async def test_status_exposes_risk_fields(self, async_client):
+        await async_client.post("/v1/predict", json=self.POWER)
+        body = (await async_client.get("/v1/status")).json()
+        assert body["status"] in {"Warning", "Attention Required"}
+        assert body["alert"] is True and body["failure_probability"] > 0
+
+    async def test_worn_tool_on_healthy_machine_escalates_status(self, async_client):
+        await async_client.post("/v1/predict", json={**self.HEALTHY, "tool_wear_min": 230.0})
+        body = (await async_client.get("/v1/status")).json()
+        assert body["tool_wear_advisory"] is True
+        assert body["status"] == "Attention Required"
+
+    async def test_healthy_machine_reports_healthy(self, async_client):
+        await async_client.post("/v1/predict", json=self.HEALTHY)
+        body = (await async_client.get("/v1/status")).json()
+        assert body["status"] == "Healthy" and body["alert"] is False
+
+    async def test_rows_written_before_the_columns_existed_still_serialise(self, async_client, db_session):
+        from sqlalchemy import text
+        await async_client.post("/v1/predict", json=self.HEALTHY)
+        await db_session.execute(text("UPDATE predictions SET failure_probability = NULL, alert = NULL, tool_wear_advisory = NULL"))
+        await db_session.commit()
+        resp = await async_client.get("/v1/predictions/latest")
+        assert resp.status_code == 200
+        assert resp.json()["alert"] is None and resp.json()["failure_probability"] is None
+        assert (await async_client.get("/v1/status")).status_code == 200
+
+
+
+class TestLatestIsDeterministic:
+    """Two predictions in the same second tie on predicted_at (SQLite has 1 s resolution): the newest id must win."""
+
+    HEALTHY = TestPredictRiskFields.HEALTHY
+    POWER = TestPredictRiskFields.POWER
+
+    async def test_latest_and_status_follow_the_newest_prediction(self, async_client):
+        await async_client.post("/v1/predict", json=self.POWER)
+        await async_client.post("/v1/predict", json=self.HEALTHY)
+        assert (await async_client.get("/v1/predictions/latest")).json()["failure_type"] == "No Failure"
+        assert (await async_client.get("/v1/status")).json()["status"] == "Healthy"
+        await async_client.post("/v1/predict", json=self.POWER)
+        assert (await async_client.get("/v1/status")).json()["alert"] is True

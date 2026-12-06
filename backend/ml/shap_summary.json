@@ -1,0 +1,176 @@
+{
+  "n_rows_explained": 1030,
+  "n_failures": 330,
+  "additivity_max_abs_error": 1.6653345369377348e-14,
+  "mean_abs_shap_any_failure": {
+    "power_w": 0.1909,
+    "strain": 0.1584,
+    "temp_diff": 0.1127,
+    "Rotational speed [rpm]": 0.0974,
+    "Tool wear [min]": 0.0846,
+    "Torque [Nm]": 0.0607,
+    "Air temperature [K]": 0.017,
+    "Process temperature [K]": 0.0141,
+    "Type": 0.0095
+  },
+  "mean_abs_shap_by_class": {
+    "Heat Dissipation Failure": {
+      "Type": 0.0004,
+      "Air temperature [K]": 0.0098,
+      "Process temperature [K]": 0.0018,
+      "Rotational speed [rpm]": 0.109,
+      "Torque [Nm]": 0.0136,
+      "Tool wear [min]": 0.0209,
+      "temp_diff": 0.1647,
+      "power_w": 0.0134,
+      "strain": 0.0134
+    },
+    "Overstrain Failure": {
+      "Type": 0.0178,
+      "Air temperature [K]": 0.0011,
+      "Process temperature [K]": 0.0011,
+      "Rotational speed [rpm]": 0.0035,
+      "Torque [Nm]": 0.0201,
+      "Tool wear [min]": 0.0364,
+      "temp_diff": 0.0258,
+      "power_w": 0.0193,
+      "strain": 0.1734
+    },
+    "Power Failure": {
+      "Type": 0.0015,
+      "Air temperature [K]": 0.0016,
+      "Process temperature [K]": 0.0007,
+      "Rotational speed [rpm]": 0.0097,
+      "Torque [Nm]": 0.0453,
+      "Tool wear [min]": 0.0409,
+      "temp_diff": 0.0263,
+      "power_w": 0.2103,
+      "strain": 0.0172
+    },
+    "Tool Wear Failure": {
+      "Type": 0.008,
+      "Air temperature [K]": 0.0123,
+      "Process temperature [K]": 0.0124,
+      "Rotational speed [rpm]": 0.0149,
+      "Torque [Nm]": 0.0187,
+      "Tool wear [min]": 0.1084,
+      "temp_diff": 0.0128,
+      "power_w": 0.0262,
+      "strain": 0.0288
+    }
+  },
+  "examples": {
+    "Heat Dissipation Failure": {
+      "input": {
+        "Type": 0.0,
+        "Air temperature [K]": 302.4,
+        "Process temperature [K]": 310.7,
+        "Rotational speed [rpm]": 1362.0,
+        "Torque [Nm]": 54.8,
+        "Tool wear [min]": 155.0
+      },
+      "p_class": 1.0,
+      "top_drivers": [
+        {
+          "feature": "temp_diff",
+          "value": 8.3,
+          "shap": 0.4688
+        },
+        {
+          "feature": "Rotational speed [rpm]",
+          "value": 1362.0,
+          "shap": 0.1464
+        },
+        {
+          "feature": "Tool wear [min]",
+          "value": 155.0,
+          "shap": 0.0584
+        }
+      ]
+    },
+    "Overstrain Failure": {
+      "input": {
+        "Type": 0.0,
+        "Air temperature [K]": 299.1,
+        "Process temperature [K]": 310.0,
+        "Rotational speed [rpm]": 1367.0,
+        "Torque [Nm]": 56.3,
+        "Tool wear [min]": 203.0
+      },
+      "p_class": 1.0,
+      "top_drivers": [
+        {
+          "feature": "strain",
+          "value": 11428.9,
+          "shap": 0.4279
+        },
+        {
+          "feature": "Tool wear [min]",
+          "value": 203.0,
+          "shap": 0.1071
+        },
+        {
+          "feature": "power_w",
+          "value": 8059.452,
+          "shap": 0.0891
+        }
+      ]
+    },
+    "Power Failure": {
+      "input": {
+        "Type": 0.0,
+        "Air temperature [K]": 298.9,
+        "Process temperature [K]": 309.1,
+        "Rotational speed [rpm]": 2861.0,
+        "Torque [Nm]": 4.6,
+        "Tool wear [min]": 143.0
+      },
+      "p_class": 1.0,
+      "top_drivers": [
+        {
+          "feature": "power_w",
+          "value": 1378.175,
+          "shap": 0.1917
+        },
+        {
+          "feature": "Torque [Nm]",
+          "value": 4.6,
+          "shap": 0.1884
+        },
+        {
+          "feature": "Rotational speed [rpm]",
+          "value": 2861.0,
+          "shap": 0.1516
+        }
+      ]
+    },
+    "Tool Wear Failure": {
+      "input": {
+        "Type": 2.0,
+        "Air temperature [K]": 300.5,
+        "Process temperature [K]": 309.9,
+        "Rotational speed [rpm]": 1397.0,
+        "Torque [Nm]": 45.9,
+        "Tool wear [min]": 210.0
+      },
+      "p_class": 0.798,
+      "top_drivers": [
+        {
+          "feature": "Tool wear [min]",
+          "value": 210.0,
+          "shap": 0.2799
+        },
+        {
+          "feature": "Torque [Nm]",
+          "value": 45.9,
+          "shap": 0.0932
+        },
+        {
+          "feature": "strain",
+          "value": 9639.0,
+          "shap": 0.076
+        }
+      ]
+    }
+  }
+}

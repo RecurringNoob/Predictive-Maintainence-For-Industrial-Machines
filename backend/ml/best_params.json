@@ -1,0 +1,34 @@
+{
+  "params": {
+    "min_samples_leaf": 3,
+    "max_features": 0.5669866116578812,
+    "max_depth": null,
+    "class_weight": "balanced",
+    "criterion": "gini"
+  },
+  "search": {
+    "n_trials_complete": 15,
+    "n_trials_pruned": 25,
+    "tune_estimators": 100,
+    "best_cv_pr_auc": 0.9294318318323664,
+    "baseline_params": {
+      "min_samples_leaf": 2,
+      "max_features": 0.5,
+      "max_depth": null,
+      "class_weight": "balanced",
+      "criterion": "gini"
+    },
+    "baseline_cv_pr_auc": 0.9266972422102124,
+    "param_importance": {
+      "max_depth": 0.43386965569740327,
+      "max_features": 0.29855318918183105,
+      "min_samples_leaf": 0.2000821065240897,
+      "class_weight": 0.06473921451196099,
+      "criterion": 0.0027558340847150782
+    }
+  },
+  "final_forest_cv_pr_auc": {
+    "tuned": 0.9309158496679796,
+    "baseline": 0.9303530507314177
+  }
+}

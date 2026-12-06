@@ -63,7 +63,7 @@ async def _poll_once() -> None:
         torque_nm=create_schema.torque_nm,
         tool_wear_min=create_schema.tool_wear_min,
     )
-    # result is a dict: {"failure_type": ..., "confidence": ..., "assumed_features": [...]}
+    # result: failure_type, confidence, failure_probability, alert, tool_wear_advisory, assumed_features
 
     async with AsyncSessionLocal() as session:
         # Persist reading
@@ -86,6 +86,9 @@ async def _poll_once() -> None:
             failure_type=result["failure_type"],
             confidence=result["confidence"],
             model_version=settings.model_version,
+            failure_probability=result["failure_probability"],
+            alert=result["alert"],
+            tool_wear_advisory=result["tool_wear_advisory"],
         )
         session.add(db_prediction)
         await session.commit()
