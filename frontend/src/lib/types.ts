@@ -28,6 +28,12 @@ export type Prediction = {
   failureType: FailureType;
   confidence: number;
   modelVersion: string;
+  /** Calibrated P(any failure), 0-1. Absent on predictions stored before this field existed. */
+  failureProbability?: number | null;
+  /** failureProbability >= the cost-optimal alert threshold chosen at training time. */
+  alert?: boolean | null;
+  /** Tool is worn (>= ~200 min): plan a replacement. Separate from `alert`. */
+  toolWearAdvisory?: boolean | null;
 };
 
 export type User = {

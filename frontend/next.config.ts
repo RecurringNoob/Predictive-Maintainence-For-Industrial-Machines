@@ -1,6 +1,8 @@
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
+  // Self-contained server bundle (.next/standalone) so the Docker image does not need node_modules.
+  output: 'standalone',
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,

@@ -225,6 +225,9 @@ export default function DashboardPage() {
             <PredictionBadge
               type={prediction.failureType}
               confidence={prediction.confidence}
+              failureProbability={prediction.failureProbability}
+              alert={prediction.alert}
+              toolWearAdvisory={prediction.toolWearAdvisory}
             />
             {displayedAssumedFeatures.length > 0 && (
               <div className="flex items-start gap-2 p-3 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-xs dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-400">

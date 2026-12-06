@@ -31,11 +31,17 @@ interface RawPrediction {
   failure_type: string;
   confidence: number;
   model_version: string;
+  failure_probability?: number | null;
+  alert?: boolean | null;
+  tool_wear_advisory?: boolean | null;
 }
 
 interface RawPredictResponse {
   reading: RawReading;
   prediction: RawPrediction;
+  failure_probability?: number | null;
+  alert?: boolean | null;
+  tool_wear_advisory?: boolean | null;
 }
 
 interface RawStatus {
@@ -67,6 +73,9 @@ function mapPrediction(p: RawPrediction): Prediction {
     failureType: p.failure_type as FailureType,
     confidence: p.confidence,
     modelVersion: p.model_version,
+    failureProbability: p.failure_probability ?? null,
+    alert: p.alert ?? null,
+    toolWearAdvisory: p.tool_wear_advisory ?? null,
   };
 }
 
@@ -135,7 +144,12 @@ export async function runManualPrediction(
     const raw: RawPredictResponse = await res.json();
     return {
       reading: mapReading(raw.reading),
-      prediction: mapPrediction(raw.prediction),
+      prediction: mapPrediction({
+        ...raw.prediction,
+        failure_probability: raw.prediction.failure_probability ?? raw.failure_probability,
+        alert: raw.prediction.alert ?? raw.alert,
+        tool_wear_advisory: raw.prediction.tool_wear_advisory ?? raw.tool_wear_advisory,
+      }),
     };
   } catch {
     return null;

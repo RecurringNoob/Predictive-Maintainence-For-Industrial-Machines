@@ -8,49 +8,42 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { PredictionBadge } from "@/components/dashboard/prediction-badge";
-import { FailureType, MachineType } from "@/lib/types";
+import { MachineType, Prediction } from "@/lib/types";
 import { runManualPrediction } from "@/lib/api";
 export default function ManualPredictPage() {
-  const [result, setResult] = useState<{ type: FailureType; conf: number } | null>(null);
+  const [result, setResult] = useState<Prediction | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
- const handlePredict = async (e: React.FormEvent<HTMLFormElement>) => {
-  e.preventDefault();
-  setIsLoading(true);
+  const handlePredict = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+    const formData = new FormData(e.currentTarget);
 
-  const formData = new FormData(e.currentTarget);
-
-  try {
-    const result = await runManualPrediction({
-      machine_type: formData.get('type') as MachineType,
-      air_temp_k: Number(formData.get('air')),
-      process_temp_k: Number(formData.get('proc')),
-      rpm: Number(formData.get('rpm')),
-      torque_nm: Number(formData.get('torque')),
-      tool_wear_min: Number(formData.get('wear')),
-      source: 'manual',
-    });
-
-    if (result) {
-      setResult({
-        type: result.prediction.failureType,
-        conf: result.prediction.confidence,
+    try {
+      const response = await runManualPrediction({
+        machine_type: formData.get('type') as MachineType,
+        air_temp_k: Number(formData.get('air')),
+        process_temp_k: Number(formData.get('proc')),
+        rpm: Number(formData.get('rpm')),
+        torque_nm: Number(formData.get('torque')),
+        tool_wear_min: Number(formData.get('wear')),
+        source: 'manual',
       });
-    } else {
-      throw new Error('Prediction failed');
+      if (!response) throw new Error('Prediction failed');
+      setResult(response.prediction);
+    } catch {
+      // Never show a made-up prediction: an unreachable API is reported as an error.
+      setResult(null);
+      setError(
+        'Could not get a prediction from the API. Check that the backend is running and that ' +
+          'NEXT_PUBLIC_API_URL and the backend CORS_ORIGINS are configured.'
+      );
+    } finally {
+      setIsLoading(false);
     }
-  } catch {
-    // Simulation fallback
-    setTimeout(() => {
-      setResult({
-        type: Math.random() > 0.8 ? 'Heat Dissipation Failure' : 'No Failure',
-        conf: 0.85 + Math.random() * 0.14,
-      });
-    }, 500);
-  } finally {
-    setIsLoading(false);
-  }
-};
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -114,8 +107,17 @@ export default function ManualPredictPage() {
             <CardTitle>Result</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center justify-center min-h-[200px] text-center">
-            {result ? (
-              <PredictionBadge type={result.type} confidence={result.conf} className="w-full" />
+            {error ? (
+              <div role="alert" className="text-sm text-destructive">{error}</div>
+            ) : result ? (
+              <PredictionBadge
+                type={result.failureType}
+                confidence={result.confidence}
+                failureProbability={result.failureProbability}
+                alert={result.alert}
+                toolWearAdvisory={result.toolWearAdvisory}
+                className="w-full"
+              />
             ) : (
               <div className="text-muted-foreground italic">
                 Enter parameters and run the model to see result.
